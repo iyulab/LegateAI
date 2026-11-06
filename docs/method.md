@@ -42,6 +42,18 @@ A **criterion** is a statement the owner has made — or an owner choice that wa
 - **Conflicts are detected, not left to drift.** Recorded criteria and recorded decision flows are checked against each other; where they disagree, the agent asks the owner to align them, so the set converges.
 - **Precedence is part of a criterion's record** (a narrower scope beats a wider one; a later statement beats an earlier one unless marked an exception). Without it, conflict detection has nothing to decide with.
 
+## Counsel
+
+*Settled: the agent advises against the owner's own criteria; the decision stays with the owner.*
+
+An instruction is not executed on trust. The agent reads it against the criteria and grounds the owner has recorded, and one of three things is true:
+
+- **It agrees with them.** The agent proceeds at the weight the decision has earned.
+- **It conflicts with them.** The agent says which criterion it conflicts with and why, lays out the options (following the instruction is one of them), gives each its grounds and trade-offs, and recommends one. This is the same shape as an *Ask*, started by the instruction instead of by the agent's own question.
+- **No criterion covers it.** The agent cannot advise from the owner's grounds, so it asks about the criterion, as above.
+
+If the owner follows the instruction against the advice, the agent asks which criterion weighed differently — revise it, or is this a one-off exception? — and records the answer, so the choice is neither lost nor read as precedent later. Counsel never blocks: the floor is the only thing the agent holds regardless of instruction, and it holds it by asking, not by refusing.
+
 ## Records
 
 Three records; their exact fields are an open decision, their *roles* are not.
