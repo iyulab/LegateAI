@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/iyulab/LegateAI/spec/decision.schema.json",
+  "title": "Decision (draft)",
+  "description": "What was decided, at which weight, on which options and grounds, under which criteria (by version), with which way back, and by whom. A decision without the criteria it relied on is not expressible.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["spec", "type", "id", "kind", "decided_at", "weight", "decided_by", "floor", "criteria", "chosen"],
+  "properties": {
+    "spec": { "$ref": "common.schema.json#/$defs/spec" },
+    "type": { "const": "decision" },
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "kind": { "$ref": "common.schema.json#/$defs/kind" },
+    "decided_at": { "$ref": "common.schema.json#/$defs/time" },
+    "weight": { "enum": ["alone", "provisional", "ask"] },
+    "decided_by": { "enum": ["agent", "owner"] },
+    "floor": { "$ref": "common.schema.json#/$defs/floor" },
+    "question": { "$ref": "common.schema.json#/$defs/id" },
+    "options": { "type": "array", "maxItems": 5, "items": { "$ref": "common.schema.json#/$defs/option" } },
+    "recommended": { "$ref": "common.schema.json#/$defs/id" },
+    "chosen": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "option": { "$ref": "common.schema.json#/$defs/id" },
+        "text": { "$ref": "common.schema.json#/$defs/long" }
+      },
+      "minProperties": 1,
+      "maxProperties": 1
+    },
+    "criteria": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/criterionRef" } },
+    "way_back": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["how"],
+      "properties": { "how": { "$ref": "common.schema.json#/$defs/long" } }
+    },
+    "to_correct": { "$ref": "common.schema.json#/$defs/short" },
+    "followed_recommendation": { "type": "boolean" },
+    "override": {
+      "description": "The owner chose other than the recommendation: the answer to «which criterion weighed differently — revise it, or a one-off exception?».",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["answer"],
+      "properties": {
+        "answer": { "enum": ["revise", "exception", "pending"] },
+        "criterion": { "$ref": "common.schema.json#/$defs/criterionRef" }
+      },
+      "if": { "properties": { "answer": { "enum": ["revise", "exception"] } } },
+      "then": { "required": ["answer", "criterion"] }
+    }
+  },
+  "allOf": [
+    {
+      "description": "The floor: only a decision with a named way back, inside the commission and not visible outside it, may be settled without asking.",
+      "if": { "properties": { "weight": { "enum": ["alone", "provisional"] } } },
+      "then": {
+        "required": ["way_back"],
+        "properties": {
+          "decided_by": { "const": "agent" },
+          "floor": { "properties": { "way_back_named": { "const": true }, "inside_commission": { "const": true }, "visible_outside": { "const": false } } }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "weight": { "const": "provisional" } } },
+      "then": { "required": ["way_back", "to_correct", "options", "recommended"] }
+    },
+    {
+      "if": { "properties": { "weight": { "const": "ask" } } },
+      "then": { "required": ["question", "followed_recommendation"], "properties": { "decided_by": { "const": "owner" } } }
+    },
+    {
+      "if": { "properties": { "followed_recommendation": { "const": false } }, "required": ["followed_recommendation"] },
+      "then": { "required": ["override"] }
+    }
+  ]
+}

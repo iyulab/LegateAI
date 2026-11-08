@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/iyulab/LegateAI/spec/recheck.schema.json",
+  "title": "Recheck — a decision drawn for blind re-judgment (draft)",
+  "description": "The draw's probability is recorded before anyone re-judges; the second judgment is made without seeing the agent's answer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["spec", "type", "id", "decision", "kind", "draw", "blind"],
+  "properties": {
+    "spec": { "$ref": "common.schema.json#/$defs/spec" },
+    "type": { "const": "recheck" },
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "decision": { "$ref": "common.schema.json#/$defs/id" },
+    "kind": { "$ref": "common.schema.json#/$defs/kind" },
+    "draw": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["probability", "drawn_at", "method"],
+      "properties": {
+        "probability": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "drawn_at": { "$ref": "common.schema.json#/$defs/time" },
+        "method": { "$ref": "common.schema.json#/$defs/short", "description": "How the draw was made, so it can be repeated (deterministic: e.g. a keyed hash of the decision id below a threshold)." }
+      }
+    },
+    "blind": { "const": true },
+    "second": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["by", "judged_at", "chosen"],
+      "properties": {
+        "by": { "const": "owner" },
+        "judged_at": { "$ref": "common.schema.json#/$defs/time" },
+        "chosen": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "option": { "$ref": "common.schema.json#/$defs/id" },
+            "text": { "$ref": "common.schema.json#/$defs/long" }
+          },
+          "minProperties": 1,
+          "maxProperties": 1
+        }
+      }
+    },
+    "agreed": { "type": "boolean" }
+  },
+  "dependentRequired": { "agreed": ["second"], "second": ["agreed"] }
+}

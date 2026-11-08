@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/iyulab/LegateAI/spec/common.schema.json",
+  "title": "LegateAI records — shared definitions (draft)",
+  "$defs": {
+    "spec": { "const": "legate/0.1-draft" },
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9._:-]{1,64}$" },
+    "time": { "type": "string", "format": "date-time" },
+    "kind": {
+      "description": "A kind of decision, declared by the adopter. Opaque to the method: agreement is counted per kind, and the floor applies whatever the kind.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:/-]{1,96}$"
+    },
+    "plain": {
+      "description": "Plain text: no control characters (so one line), and no markup or links are interpreted. Lengths are bounds, not targets.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^\\u0000-\\u001F\\u007F]*$"
+    },
+    "label": { "allOf": [{ "$ref": "#/$defs/plain" }, { "maxLength": 80 }] },
+    "short": { "allOf": [{ "$ref": "#/$defs/plain" }, { "maxLength": 200 }] },
+    "long": { "allOf": [{ "$ref": "#/$defs/plain" }, { "maxLength": 400 }] },
+    "criterionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "version": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "floor": {
+      "description": "How the decision reads against the floor. A decision may be settled without asking only when all three hold.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["way_back_named", "inside_commission", "visible_outside"],
+      "properties": {
+        "way_back_named": { "type": "boolean" },
+        "inside_commission": { "type": "boolean" },
+        "visible_outside": { "type": "boolean" }
+      }
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "grounds"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "label": { "$ref": "#/$defs/label" },
+        "grounds": { "$ref": "#/$defs/long" },
+        "trade_offs": { "$ref": "#/$defs/long" }
+      }
+    }
+  }
+}

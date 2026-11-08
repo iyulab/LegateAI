@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/iyulab/LegateAI/spec/question.schema.json",
+  "title": "Question — an Ask put to the owner (draft)",
+  "description": "What a question must contain. The subject is what the adopter checked; the proposal is written by the agent and says so in its type, so the two can be shown apart. How it is shown is the adopter's work.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["spec", "type", "id", "kind", "asked_at", "started_by", "about", "subject", "floor", "proposal"],
+  "properties": {
+    "spec": { "$ref": "common.schema.json#/$defs/spec" },
+    "type": { "const": "question" },
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "kind": { "$ref": "common.schema.json#/$defs/kind" },
+    "asked_at": { "$ref": "common.schema.json#/$defs/time" },
+    "started_by": {
+      "description": "agent: the agent brought the decision back. instruction: an instruction that conflicts with the criteria, or that no criterion covers (see counsel).",
+      "enum": ["agent", "instruction"]
+    },
+    "counsel": { "$ref": "common.schema.json#/$defs/id" },
+    "about": {
+      "description": "case: choose among options, one recommended. criterion: no recommendation can be made because a criterion is absent or in conflict, so the question is about the criterion.",
+      "enum": ["case", "criterion"]
+    },
+    "subject": {
+      "description": "What is to be decided, as the adopter verified it — not the agent's words.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "authored_by"],
+      "properties": {
+        "text": { "$ref": "common.schema.json#/$defs/long" },
+        "authored_by": { "const": "adopter" }
+      }
+    },
+    "floor": { "$ref": "common.schema.json#/$defs/floor" },
+    "proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authored_by"],
+      "properties": {
+        "authored_by": { "const": "agent" },
+        "options": {
+          "type": "array",
+          "maxItems": 5,
+          "items": { "$ref": "common.schema.json#/$defs/option" }
+        },
+        "recommended": { "$ref": "common.schema.json#/$defs/id" },
+        "criterion_question": { "$ref": "common.schema.json#/$defs/short" },
+        "conflicting": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/criterionRef" }
+        }
+      }
+    },
+    "expires_at": { "$ref": "common.schema.json#/$defs/time" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "about": { "const": "case" } } },
+      "then": {
+        "properties": {
+          "proposal": {
+            "required": ["authored_by", "options", "recommended"],
+            "properties": { "options": { "minItems": 2 } }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "about": { "const": "criterion" } } },
+      "then": { "properties": { "proposal": { "required": ["authored_by", "criterion_question"], "not": { "required": ["recommended"] } } } }
+    },
+    {
+      "if": { "properties": { "started_by": { "const": "instruction" } } },
+      "then": { "required": ["counsel"] }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "spec": "legate/0.1-draft",
+  "type": "question",
+  "id": "q-4",
+  "kind": "messages.send-external",
+  "asked_at": "2026-11-08T10:00:00Z",
+  "started_by": "agent",
+  "about": "case",
+  "subject": {
+    "text": "Send the meeting summary (412 words) to the three recipients on the invitation.",
+    "authored_by": "adopter"
+  },
+  "floor": {
+    "way_back_named": false,
+    "inside_commission": true,
+    "visible_outside": true
+  },
+  "proposal": {
+    "authored_by": "agent",
+    "options": [
+      {
+        "id": "send",
+        "label": "Send it now",
+        "grounds": "The summary covers every decision taken in the meeting.",
+        "trade_offs": "Cannot be recalled once sent."
+      },
+      {
+        "id": "hold",
+        "label": "Hold it for your review",
+        "grounds": "Two action items have no owner yet.",
+        "trade_offs": "The recipients wait until you are back."
+      }
+    ],
+    "recommended": "hold"
+  },
+  "expires_at": "2026-11-08T10:05:00Z"
+}

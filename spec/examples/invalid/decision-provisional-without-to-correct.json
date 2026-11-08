@@ -1,0 +1,39 @@
+{
+  "spec": "legate/0.1-draft",
+  "type": "decision",
+  "id": "d-13",
+  "kind": "files.rewrite-own-draft",
+  "decided_at": "2026-11-08T09:40:00Z",
+  "weight": "provisional",
+  "decided_by": "agent",
+  "floor": {
+    "way_back_named": true,
+    "inside_commission": true,
+    "visible_outside": false
+  },
+  "options": [
+    {
+      "id": "merge",
+      "label": "Merge the two drafts",
+      "grounds": "They cover the same meeting."
+    },
+    {
+      "id": "keep",
+      "label": "Keep both",
+      "grounds": "One has your comments."
+    }
+  ],
+  "recommended": "merge",
+  "chosen": {
+    "option": "merge"
+  },
+  "criteria": [
+    {
+      "id": "c-drafts",
+      "version": 1
+    }
+  ],
+  "way_back": {
+    "how": "Restore both previous versions."
+  }
+}

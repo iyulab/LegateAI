@@ -56,7 +56,7 @@ If the owner follows the instruction against the advice, the agent asks which cr
 
 ## Records
 
-Three records; their exact fields are an open decision, their *roles* are not.
+Three records; their exact fields are an open decision, their *roles* are not. A first draft of the fields — with the question and the counsel written down as records too — is in [the records specification](spec.md).
 
 | Record | Role |
 |---|---|

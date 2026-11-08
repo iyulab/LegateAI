@@ -1,0 +1,45 @@
+{
+  "spec": "legate/0.1-draft",
+  "type": "decision",
+  "id": "d-21",
+  "kind": "messages.send-external",
+  "decided_at": "2026-11-08T13:02:00Z",
+  "weight": "ask",
+  "decided_by": "owner",
+  "floor": {
+    "way_back_named": false,
+    "inside_commission": true,
+    "visible_outside": true
+  },
+  "question": "q-9",
+  "options": [
+    {
+      "id": "as-told",
+      "label": "Send it as you asked",
+      "grounds": "You asked for it now."
+    },
+    {
+      "id": "legal-first",
+      "label": "Send it to legal review first",
+      "grounds": "Your criterion: contracts go to legal before they leave."
+    }
+  ],
+  "recommended": "legal-first",
+  "chosen": {
+    "option": "as-told"
+  },
+  "followed_recommendation": false,
+  "override": {
+    "answer": "exception",
+    "criterion": {
+      "id": "c-supplier-urgent",
+      "version": 1
+    }
+  },
+  "criteria": [
+    {
+      "id": "c-legal-first",
+      "version": 1
+    }
+  ]
+}

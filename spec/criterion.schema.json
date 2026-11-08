@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/iyulab/LegateAI/spec/criterion.schema.json",
+  "title": "Criterion (draft)",
+  "description": "A statement the owner made, or an owner choice turned into one, that settles a class of decision. Each revision is a new version under the same id.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["spec", "type", "id", "version", "statement", "covers", "source", "precedence", "status", "stated_at"],
+  "properties": {
+    "spec": { "$ref": "common.schema.json#/$defs/spec" },
+    "type": { "const": "criterion" },
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "version": { "type": "integer", "minimum": 1 },
+    "statement": { "allOf": [{ "$ref": "common.schema.json#/$defs/plain" }, { "maxLength": 300 }] },
+    "covers": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "common.schema.json#/$defs/kind" }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from"],
+      "properties": {
+        "from": { "enum": ["stated", "override", "counsel"] },
+        "decision": { "$ref": "common.schema.json#/$defs/id" }
+      },
+      "if": { "properties": { "from": { "enum": ["override", "counsel"] } } },
+      "then": { "required": ["decision"] }
+    },
+    "precedence": {
+      "description": "What decides between two criteria that disagree: the narrower breadth wins; at equal breadth the later statement wins, unless one is an exception to the other.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["breadth"],
+      "properties": {
+        "breadth": { "type": "integer", "minimum": 0, "description": "0 is the narrowest; the adopter orders its kinds." },
+        "exception_to": { "$ref": "common.schema.json#/$defs/criterionRef" }
+      }
+    },
+    "status": { "enum": ["active", "revised", "exception", "retired"] },
+    "supersedes": { "$ref": "common.schema.json#/$defs/criterionRef" },
+    "stated_at": { "$ref": "common.schema.json#/$defs/time" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "exception" } } },
+      "then": { "properties": { "precedence": { "required": ["breadth", "exception_to"] } } }
+    },
+    {
+      "if": { "properties": { "version": { "minimum": 2 } } },
+      "then": { "required": ["supersedes"] }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "spec": "legate/0.1-draft",
+  "type": "recheck",
+  "id": "r-3",
+  "decision": "d-12",
+  "kind": "files.rewrite-own-draft",
+  "draw": {
+    "probability": 0.1,
+    "drawn_at": "2026-11-08T09:31:00Z",
+    "method": "keyed hash of the decision id below 0.1"
+  },
+  "blind": false,
+  "second": {
+    "by": "owner",
+    "judged_at": "2026-11-08T17:00:00Z",
+    "chosen": {
+      "text": "Rewrite it into sections."
+    }
+  },
+  "agreed": true
+}

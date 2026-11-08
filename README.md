@@ -42,7 +42,7 @@ The method itself, with diagrams and its starting decisions: [docs/method.md](do
 
 ## Status
 
-Early design. There is no code yet.
+Early design. There is no code yet. The records the method keeps are drafted as a language-neutral specification — JSON Schemas with examples and conformance data: [docs/spec.md](docs/spec.md).
 
 ## License
 

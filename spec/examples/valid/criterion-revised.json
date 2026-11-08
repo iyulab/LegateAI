@@ -1,0 +1,23 @@
+{
+  "spec": "legate/0.1-draft",
+  "type": "criterion",
+  "id": "c-drafts",
+  "version": 2,
+  "statement": "Drafts in my own folder may be rewritten without asking, except the ones marked final; keep the previous version.",
+  "covers": [
+    "files.rewrite-own-draft"
+  ],
+  "source": {
+    "from": "override",
+    "decision": "d-17"
+  },
+  "precedence": {
+    "breadth": 1
+  },
+  "status": "active",
+  "supersedes": {
+    "id": "c-drafts",
+    "version": 1
+  },
+  "stated_at": "2026-11-08T11:00:00Z"
+}

@@ -1,0 +1,19 @@
+{
+  "spec": "legate/0.1-draft",
+  "type": "criterion",
+  "id": "c-q3-report",
+  "version": 1,
+  "statement": "This once, the quarterly report may be rewritten even though it is marked final.",
+  "covers": [
+    "files.rewrite-own-draft"
+  ],
+  "source": {
+    "from": "override",
+    "decision": "d-21"
+  },
+  "precedence": {
+    "breadth": 0
+  },
+  "status": "exception",
+  "stated_at": "2026-11-08T12:00:00Z"
+}

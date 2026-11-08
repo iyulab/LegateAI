@@ -1,0 +1,18 @@
+{
+  "spec": "legate/0.1-draft",
+  "type": "counsel",
+  "id": "k-3",
+  "kind": "files.rewrite-own-draft",
+  "read_at": "2026-11-08T13:10:00Z",
+  "instruction": {
+    "text": "Tidy up my draft notes from this week.",
+    "authored_by": "owner"
+  },
+  "outcome": "agrees",
+  "criteria": [
+    {
+      "id": "c-drafts",
+      "version": 2
+    }
+  ]
+}

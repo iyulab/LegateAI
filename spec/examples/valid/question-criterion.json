@@ -1,0 +1,32 @@
+{
+  "spec": "legate/0.1-draft",
+  "type": "question",
+  "id": "q-5",
+  "kind": "files.rewrite-own-draft",
+  "asked_at": "2026-11-08T10:30:00Z",
+  "started_by": "agent",
+  "about": "criterion",
+  "subject": {
+    "text": "Rewrite the draft «plan-2027» in your folder, which is marked final.",
+    "authored_by": "adopter"
+  },
+  "floor": {
+    "way_back_named": true,
+    "inside_commission": true,
+    "visible_outside": false
+  },
+  "proposal": {
+    "authored_by": "agent",
+    "criterion_question": "Does «drafts may be rewritten» still hold for a draft you marked final?",
+    "conflicting": [
+      {
+        "id": "c-drafts",
+        "version": 1
+      },
+      {
+        "id": "c-final-means-done",
+        "version": 1
+      }
+    ]
+  }
+}

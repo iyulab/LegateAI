@@ -1,0 +1,18 @@
+{
+  "decision-alone-visible-outside.json": "floor: a decision visible outside the commission is always asked",
+  "decision-alone-no-way-back.json": "floor: settled without asking needs a named way back",
+  "decision-without-criteria.json": "a decision without the criteria it relied on is not expressible",
+  "decision-provisional-without-to-correct.json": "provisional needs the «to correct» line",
+  "decision-override-missing.json": "owner chose other than the recommendation: the criterion answer is recorded",
+  "decision-ask-by-agent.json": "an Ask is decided by the owner",
+  "question-case-without-recommendation.json": "a question about the case recommends one option",
+  "question-criterion-with-recommendation.json": "no recommendation can be made: the question is about the criterion",
+  "question-proposal-not-agent.json": "the proposal is the agent's text and says so",
+  "question-label-with-newline.json": "plain text: one line, no control characters",
+  "question-too-many-options.json": "at most five options",
+  "counsel-conflicts-without-question.json": "a conflict is put to the owner as a question",
+  "recheck-not-blind.json": "a recheck is blind",
+  "recheck-agreed-without-second.json": "agreement needs the second judgment",
+  "criterion-v2-without-supersedes.json": "a revision names the version it replaces",
+  "criterion-exception-without-target.json": "an exception names the criterion it is an exception to"
+}

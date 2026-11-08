@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/iyulab/LegateAI/spec/counsel.schema.json",
+  "title": "Counsel — an instruction read against the owner's criteria (draft)",
+  "description": "agrees: proceed at the weight the decision has earned. conflicts: say which criteria and why, as a question started by the instruction. uncovered: ask about the criterion. Counsel never blocks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["spec", "type", "id", "kind", "read_at", "instruction", "outcome", "criteria"],
+  "properties": {
+    "spec": { "$ref": "common.schema.json#/$defs/spec" },
+    "type": { "const": "counsel" },
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "kind": { "$ref": "common.schema.json#/$defs/kind" },
+    "read_at": { "$ref": "common.schema.json#/$defs/time" },
+    "instruction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "authored_by"],
+      "properties": {
+        "text": { "$ref": "common.schema.json#/$defs/long" },
+        "authored_by": { "const": "owner" }
+      }
+    },
+    "outcome": { "enum": ["agrees", "conflicts", "uncovered"] },
+    "criteria": {
+      "description": "agrees: the criteria that cover the instruction. conflicts: the criteria it conflicts with. uncovered: empty.",
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/$defs/criterionRef" }
+    },
+    "question": { "$ref": "common.schema.json#/$defs/id" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "outcome": { "enum": ["agrees", "conflicts"] } } },
+      "then": { "properties": { "criteria": { "minItems": 1 } } }
+    },
+    {
+      "if": { "properties": { "outcome": { "const": "uncovered" } } },
+      "then": { "properties": { "criteria": { "maxItems": 0 } } }
+    },
+    {
+      "if": { "properties": { "outcome": { "enum": ["conflicts", "uncovered"] } } },
+      "then": { "required": ["question"] }
+    }
+  ]
+}
