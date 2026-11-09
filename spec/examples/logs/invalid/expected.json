@@ -1,0 +1,62 @@
+{
+  "duplicate-record-id.jsonl": {
+    "rule": "log",
+    "breaks": "two decisions with the same id"
+  },
+  "decision-cites-unknown-criterion.jsonl": {
+    "rule": "1",
+    "breaks": "a decision cites a criterion version that is not in the log"
+  },
+  "decision-cites-superseded-criterion.jsonl": {
+    "rule": "1",
+    "breaks": "a decision cites a criterion version after the next version was stated"
+  },
+  "decision-cites-criterion-before-stated.jsonl": {
+    "rule": "1",
+    "breaks": "a decision cites a criterion before it was stated"
+  },
+  "recommended-not-an-option.jsonl": {
+    "rule": "2",
+    "breaks": "a decision recommends an option it does not list"
+  },
+  "chosen-not-an-option.jsonl": {
+    "rule": "2",
+    "breaks": "a decision chose an option it does not list"
+  },
+  "decision-cites-unknown-question.jsonl": {
+    "rule": "3",
+    "breaks": "a decision cites a question that is not in the log"
+  },
+  "decision-question-other-kind.jsonl": {
+    "rule": "3",
+    "breaks": "a decision cites a question of another kind"
+  },
+  "decision-before-question.jsonl": {
+    "rule": "3",
+    "breaks": "a decision is dated before the question it answers was asked"
+  },
+  "revise-without-supersession.jsonl": {
+    "rule": "4",
+    "breaks": "an override answered revise cites a criterion that does not supersede one the decision relied on"
+  },
+  "exception-not-an-exception.jsonl": {
+    "rule": "4",
+    "breaks": "an override answered exception cites a criterion whose status is not exception"
+  },
+  "recheck-before-draw.jsonl": {
+    "rule": "5",
+    "breaks": "the second judgment is dated before the draw"
+  },
+  "recheck-of-unknown-decision.jsonl": {
+    "rule": "5",
+    "breaks": "a recheck draws a decision that is not in the log"
+  },
+  "recheck-of-a-decision-asked.jsonl": {
+    "rule": "5",
+    "breaks": "a recheck draws a decision that was not settled alone"
+  },
+  "recheck-other-kind.jsonl": {
+    "rule": "5",
+    "breaks": "a recheck is not of the kind of the decision it draws"
+  }
+}

@@ -64,6 +64,23 @@ The open question is how agents written in different languages, running in diffe
 - **A reference implementation does three things,** whatever its language: validate a record (the schemas plus the rules across records), place a decision on a weight (the floor, then the criteria, then what the kind has earned), and draw rechecks with recorded odds. Which language comes first is a decision for the first adopter's path; a second language implements the same page and passes the same conformance data.
 - **No implementation decides what a tool may do.** It decides how the agent decides whether to act; enforcing that is the host's.
 
+## Reference implementation
+
+[`src/`](../src/) holds a .NET reference implementation of the first of the three things above: it validates a record against the schemas, checks the rules across a log of records, and judges the floor (a decision may be settled without asking only with a named way back, inside the commission and not visible outside it). It has no package dependencies: its schema engine implements the keywords these schemas use and **refuses any other keyword**, so a schema that grows one cannot be checked less than it says.
+
+The `legate` command is the process-boundary form — an agent in any language starts it and talks one JSON line at a time:
+
+```
+{"op":"validate","record":{…}}                         → {"ok":true} | {"ok":false,"errors":[{"path":"/id","message":"…"}]}
+{"op":"check_log","records":[{…},{…}]}                 → {"ok":true} | {"ok":false,"errors":[{"index":1,"id":"d-1","rule":"1","path":"/criteria","message":"…"}]}
+{"op":"floor","floor":{"way_back_named":true,"inside_commission":true,"visible_outside":false}}
+                                                       → {"permits_alone":true,"reasons":[]}
+```
+
+Rules across records 1 to 5 are checked, each error naming its rule; rule 6 is about counting agreement, which belongs to whatever reads the trust port. Placing a decision on a weight from the criteria and the kind's record, and drawing rechecks, are not built yet.
+
 ## Conformance data
 
-[`spec/examples/valid/`](../spec/examples/valid/) holds records every implementation must accept, and [`spec/examples/invalid/`](../spec/examples/invalid/) records it must refuse, with the rule each one breaks in [`expected.json`](../spec/examples/invalid/expected.json). Any JSON Schema 2020-12 validator can run them (resolve `common.schema.json` by its `$id`); the rules across records are not covered yet.
+[`spec/examples/valid/`](../spec/examples/valid/) holds records every implementation must accept, and [`spec/examples/invalid/`](../spec/examples/invalid/) records it must refuse, with the rule each one breaks in [`expected.json`](../spec/examples/invalid/expected.json). Any JSON Schema 2020-12 validator can run them (resolve `common.schema.json` by its `$id`).
+
+The rules across records need the set, so they have their own data, as logs (one record per line): [`spec/examples/logs/valid/`](../spec/examples/logs/valid/) holds a log every implementation must accept, and [`spec/examples/logs/invalid/`](../spec/examples/logs/invalid/) holds logs it must refuse — each valid record by itself, each breaking exactly one rule across records (or the rule that ids are unique), named in its [`expected.json`](../spec/examples/logs/invalid/expected.json).

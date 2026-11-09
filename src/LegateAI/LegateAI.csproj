@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>true</IsPackable>
+    <PackageId>LegateAI</PackageId>
+    <Description>Reference implementation of the LegateAI records: validates a record against the specification's schemas, checks the rules across a set of records, and judges the floor. No package dependencies.</Description>
+    <PackageTags>agents;autonomy;approval;specification</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The specification's schemas travel with the library, so what it checks is the very file the specification publishes. -->
+    <EmbeddedResource Include="..\..\spec\*.schema.json" LogicalName="spec/%(Filename)%(Extension)" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+</Project>
