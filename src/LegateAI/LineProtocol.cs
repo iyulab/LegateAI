@@ -14,6 +14,8 @@ namespace LegateAI;
 /// {"op":"check_log","records":[{…},{…}]}                  → {"ok":true} | {"ok":false,"errors":[{"index":1,"id":"d-1","rule":"1","path":"/criteria","message":"…"}]}
 /// {"op":"floor","floor":{"way_back_named":true,"inside_commission":true,"visible_outside":false}}
 ///                                                         → {"permits_alone":true,"reasons":[]}
+/// {"op":"draw","decision":{…},"history":[{…recheck…}],"key":"hex digits","at":"2026-11-09T09:30:00Z","recheck_id":"r-1","policy":{"base":0.2,"floor":0.02,"ceiling":1,"window":5}}
+///                                                         → {"drawn":false,"probability":0.2,"method":"…"} | {"drawn":true,"probability":0.2,"method":"…","recheck":{…}}
 /// </code>
 /// A line that is not a request gets <c>{"ok":false,"error":"…"}</c> and the next line is read; the protocol never ends on one bad line.
 /// </remarks>
@@ -38,7 +40,8 @@ public static class LineProtocol
                 "validate" => root.TryGetProperty("record", out var record) ? Validate(record) : Failure("«validate» needs a «record»"),
                 "check_log" => root.TryGetProperty("records", out var records) && records.ValueKind == JsonValueKind.Array ? CheckLog(records) : Failure("«check_log» needs «records», an array"),
                 "floor" => root.TryGetProperty("floor", out var floor) ? Judge(floor) : Failure("«floor» needs a «floor»"),
-                var other => Failure($"«{other}» is not an op; use validate, check_log or floor"),
+                "draw" => Draw(root),
+                var other => Failure($"«{other}» is not an op; use validate, check_log, floor or draw"),
             };
         }
         catch (JsonException exception)
@@ -119,6 +122,60 @@ public static class LineProtocol
             }
 
             writer.WriteEndArray();
+        });
+    }
+
+    private static string Draw(JsonElement request)
+    {
+        if (!request.TryGetProperty("decision", out var decision)
+            || !request.TryGetProperty("key", out var keyText) || keyText.ValueKind != JsonValueKind.String
+            || !request.TryGetProperty("at", out var at) || at.ValueKind != JsonValueKind.String
+            || !request.TryGetProperty("recheck_id", out var recheckId) || recheckId.ValueKind != JsonValueKind.String)
+        {
+            return Failure("«draw» needs a «decision», a hex «key», the time «at» and a «recheck_id»");
+        }
+
+        byte[] key;
+        try
+        {
+            key = Convert.FromHexString(keyText.GetString()!);
+        }
+        catch (FormatException)
+        {
+            return Failure("the «key» is hexadecimal text");
+        }
+
+        var history = request.TryGetProperty("history", out var records) && records.ValueKind == JsonValueKind.Array ? records.EnumerateArray().ToList() : [];
+        var policy = new DrawPolicy();
+        if (request.TryGetProperty("policy", out var given) && given.ValueKind == JsonValueKind.Object)
+        {
+            policy = new DrawPolicy(
+                given.TryGetProperty("base", out var b) && b.TryGetDouble(out var bd) ? bd : policy.Base,
+                given.TryGetProperty("floor", out var f) && f.TryGetDouble(out var fd) ? fd : policy.Floor,
+                given.TryGetProperty("ceiling", out var c) && c.TryGetDouble(out var cd) ? cd : policy.Ceiling,
+                given.TryGetProperty("window", out var w) && w.TryGetInt32(out var wi) ? wi : policy.Window);
+        }
+
+        DrawOutcome outcome;
+        try
+        {
+            outcome = RecheckDraw.Draw(decision, history, key, at.GetString()!, recheckId.GetString()!, policy);
+        }
+        catch (Exception exception) when (exception is ArgumentException or InvalidOperationException)
+        {
+            return Failure(exception.Message);
+        }
+
+        return Write(writer =>
+        {
+            writer.WriteBoolean("drawn", outcome.Drawn);
+            writer.WriteNumber("probability", outcome.Probability);
+            writer.WriteString("method", outcome.Method);
+            if (outcome.Recheck is not null)
+            {
+                writer.WritePropertyName("recheck");
+                outcome.Recheck.WriteTo(writer);
+            }
         });
     }
 

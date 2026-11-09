@@ -42,7 +42,7 @@ The method itself, with diagrams and its starting decisions: [docs/method.md](do
 
 ## Status
 
-Early. The records the method keeps are a language-neutral specification — JSON Schemas with examples and conformance data: [docs/spec.md](docs/spec.md). A first **reference implementation** (a .NET library and a `legate` command, no package dependencies) validates records and logs against the specification and judges the floor. It does not yet place a decision on a weight from the criteria, or draw rechecks. Nothing is published as a package yet.
+Early. The records the method keeps are a language-neutral specification — JSON Schemas with examples and conformance data: [docs/spec.md](docs/spec.md). A first **reference implementation** (a .NET library and a `legate` command, no package dependencies) validates records and logs against the specification, judges the floor, and draws decisions for blind recheck (a keyed, repeatable draw whose rate falls as agreement is shown and rises on disagreement, always recorded). It does not yet place a decision on a weight from the criteria. Nothing is published as a package yet.
 
 ```
 dotnet run --project src/LegateAI.Cli -- check examples.jsonl   # check a log of records; exit code 0 when it conforms

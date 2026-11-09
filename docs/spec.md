@@ -75,9 +75,11 @@ The `legate` command is the process-boundary form — an agent in any language s
 {"op":"check_log","records":[{…},{…}]}                 → {"ok":true} | {"ok":false,"errors":[{"index":1,"id":"d-1","rule":"1","path":"/criteria","message":"…"}]}
 {"op":"floor","floor":{"way_back_named":true,"inside_commission":true,"visible_outside":false}}
                                                        → {"permits_alone":true,"reasons":[]}
+{"op":"draw","decision":{…},"history":[{…recheck…}],"key":"hex digits","at":"2026-11-09T09:30:00Z","recheck_id":"r-1","policy":{"base":0.2,"floor":0.02,"ceiling":1,"window":5}}
+                                                       → {"drawn":false,"probability":0.2,"method":"…"} | {"drawn":true,"probability":0.2,"method":"…","recheck":{…}}
 ```
 
-Rules across records 1 to 5 are checked, each error naming its rule; rule 6 is about counting agreement, which belongs to whatever reads the trust port. Placing a decision on a weight from the criteria and the kind's record, and drawing rechecks, are not built yet.
+Rules across records 1 to 5 are checked, each error naming its rule; rule 6 is about counting agreement, which belongs to whatever reads the trust port. **The draw** is the adopter's, never the agent's: it holds the key, so the agent cannot know which decisions will be looked at again. A decision settled alone is drawn when the first 8 bytes of HMAC-SHA256 of its id under the key, read as a fraction, fall below the probability — repeatable by anyone holding the key. The probability is `base × 2^(disagreements among the latest window) ÷ (1 + the run of agreements that ended the history)`, held between a floor and a ceiling (the method's starting position: small, falling as agreement is shown, rising on disagreement); the parameters are the adopter's and the probability and method are recorded in the recheck before anyone judges. Placing a decision on a weight from the criteria and the kind's record is not built yet.
 
 ## Conformance data
 
