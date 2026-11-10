@@ -3,7 +3,15 @@
   "$id": "https://github.com/iyulab/LegateAI/spec/common.schema.json",
   "title": "LegateAI records — shared definitions (draft)",
   "$defs": {
-    "spec": { "const": "legate/0.1-draft" },
+    "spec": {
+      "description": "The version of this specification the record was written under. A 0.2 reader accepts 0.1 records unchanged: everything 0.2 adds is optional.",
+      "enum": ["legate/0.1-draft", "legate/0.2-draft"]
+    },
+    "revision": {
+      "description": "An opaque label for the version of the agent (its model, prompt, tools) that decided. Opaque to the method: evidence of agreement counts only for the label in force.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:/-]{1,64}$"
+    },
     "id": { "type": "string", "pattern": "^[A-Za-z0-9._:-]{1,64}$" },
     "time": { "type": "string", "format": "date-time" },
     "kind": {

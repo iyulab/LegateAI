@@ -1,0 +1,21 @@
+{
+  "spec": "legate/0.2-draft",
+  "type": "criterion",
+  "id": "c-notes-alone",
+  "version": 1,
+  "statement": "Tidying my own draft notes is mine to the agent: no need to ask.",
+  "covers": [
+    "files.tidy-notes"
+  ],
+  "source": {
+    "from": "stated"
+  },
+  "precedence": {
+    "breadth": 1
+  },
+  "weight": {
+    "grant": "alone"
+  },
+  "status": "active",
+  "stated_at": "2026-11-08T09:00:00Z"
+}

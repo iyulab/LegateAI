@@ -10,7 +10,13 @@ public class RecheckDrawTests
 
     private static JsonElement Parse(string json) => JsonDocument.Parse(json).RootElement.Clone();
 
-    private static JsonElement Decision(string id, string weight = "alone") => Parse($$$"""
+    private static JsonElement Decision(string id, string weight = "alone") => weight == "provisional"
+        ? Parse($$$"""
+        {"spec":"legate/0.2-draft","type":"decision","id":"{{{id}}}","kind":"{{{Kind}}}","decided_at":"2026-11-09T09:00:00Z","weight":"provisional","decided_by":"agent",
+         "floor":{"way_back_named":true,"inside_commission":true,"visible_outside":false},"options":[{"id":"a","label":"Do it","grounds":"Asked for."},{"id":"b","label":"Skip it","grounds":"Not needed."}],"recommended":"a",
+         "chosen":{"option":"a"},"criteria":[{"id":"c-1","version":1}],"way_back":{"how":"Undo it."},"to_correct":"Say skip and it is undone."}
+        """)
+        : Parse($$$"""
         {"spec":"legate/0.1-draft","type":"decision","id":"{{{id}}}","kind":"{{{Kind}}}","decided_at":"2026-11-09T09:00:00Z","weight":"{{{weight}}}","decided_by":"{{{(weight == "alone" ? "agent" : "owner")}}}",
          "floor":{"way_back_named":true,"inside_commission":true,"visible_outside":false},"chosen":{"text":"Did it."},"criteria":[{"id":"c-1","version":1}],"way_back":{"how":"Undo it."}}
         """);
@@ -100,10 +106,18 @@ public class RecheckDrawTests
     }
 
     [Fact]
-    public void Only_a_decision_settled_alone_can_be_drawn()
+    public void Only_a_decision_the_agent_settled_can_be_drawn()
     {
-        var error = Assert.Throws<ArgumentException>(() => RecheckDraw.Draw(Decision("d-2", "provisional"), [], Key, "2026-11-09T09:30:00Z", "r-1", new DrawPolicy(Base: 1.0)));
-        Assert.Contains("alone", error.Message, StringComparison.Ordinal);
+        var error = Assert.Throws<ArgumentException>(() => RecheckDraw.Draw(Decision("d-2", "ask"), [], Key, "2026-11-09T09:30:00Z", "r-1", new DrawPolicy(Base: 1.0)));
+        Assert.Contains("alone or provisionally", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_provisional_decision_is_drawn_too_so_a_kind_not_yet_alone_can_show_agreement()
+    {
+        var outcome = RecheckDraw.Draw(Decision("d-2", "provisional"), [], Key, "2026-11-09T09:30:00Z", "r-1", new DrawPolicy(Base: 1.0));
+        Assert.True(outcome.Drawn);
+        Assert.Empty(RecordLog.ValidateRecord(JsonDocument.Parse(outcome.Recheck!.ToJsonString()).RootElement));
     }
 
     [Fact]

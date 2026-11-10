@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/iyulab/LegateAI/spec/recheck.schema.json",
   "title": "Recheck — a decision drawn for blind re-judgment (draft)",
-  "description": "The draw's probability is recorded before anyone re-judges; the second judgment is made without seeing the agent's answer.",
+  "description": "A decision settled alone or provisionally, drawn for blind re-judgment. The draw's probability is recorded before anyone re-judges; the second judgment is made without seeing the agent's answer — for a provisional decision, before the owner is shown the recommendation the agent acted on.",
   "type": "object",
   "additionalProperties": false,
   "required": ["spec", "type", "id", "decision", "kind", "draw", "blind"],

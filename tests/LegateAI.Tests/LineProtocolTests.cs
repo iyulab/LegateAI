@@ -63,4 +63,26 @@ public class LineProtocolTests
     {
         Assert.DoesNotContain('\n', LineProtocol.Handle("""{"op":"floor","floor":{"way_back_named":true,"inside_commission":true,"visible_outside":false}}"""));
     }
+
+    [Fact]
+    public void A_placement_is_answered_with_the_weight_and_what_a_decision_records_of_it()
+    {
+        var history = string.Join(",", new[] { Example("valid/criterion-stated.json"), Example("valid/decision-alone.json") });
+        var answer = Answer($$"""{"op":"place","kind":"files.rewrite-own-draft","floor":{"way_back_named":true,"inside_commission":true,"visible_outside":false},"history":[{{history}}]}""");
+        Assert.Equal("provisional", answer.GetProperty("weight").GetString());
+        Assert.Equal("not_earned", answer.GetProperty("placement").GetProperty("reasons")[0].GetString());
+        Assert.Equal(20, answer.GetProperty("placement").GetProperty("evidence").GetProperty("min_samples").GetInt32());
+    }
+
+    [Fact]
+    public void A_placement_with_the_floor_failing_asks_and_a_bad_request_is_refused()
+    {
+        var asked = Answer("""{"op":"place","kind":"k","floor":{"way_back_named":false,"inside_commission":true,"visible_outside":false}}""");
+        Assert.Equal("ask", asked.GetProperty("weight").GetString());
+        Assert.Equal("no_way_back", asked.GetProperty("placement").GetProperty("reasons")[0].GetString());
+        Assert.False(asked.GetProperty("placement").TryGetProperty("evidence", out _));
+
+        Assert.False(Answer("""{"op":"place","kind":"k"}""").GetProperty("ok").GetBoolean());
+        Assert.False(Answer("""{"op":"place","kind":"k","floor":{"way_back_named":true,"inside_commission":true,"visible_outside":false},"policy":{"min_samples":20,"window":5}}""").GetProperty("ok").GetBoolean());
+    }
 }

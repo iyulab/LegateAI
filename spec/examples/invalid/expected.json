@@ -14,5 +14,8 @@
   "recheck-not-blind.json": "a recheck is blind",
   "recheck-agreed-without-second.json": "agreement needs the second judgment",
   "criterion-v2-without-supersedes.json": "a revision names the version it replaces",
-  "criterion-exception-without-target.json": "an exception names the criterion it is an exception to"
+  "criterion-exception-without-target.json": "an exception names the criterion it is an exception to",
+  "criterion-weight-both.json": "weight: a criterion either caps or grants, not both",
+  "criterion-cap-alone.json": "weight: a cap is ask or provisional — alone is no cap",
+  "decision-placement-without-reasons.json": "placement: a placement names at least one reason"
 }

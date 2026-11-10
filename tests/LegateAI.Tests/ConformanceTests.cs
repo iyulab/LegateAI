@@ -39,10 +39,13 @@ public class ConformanceTests
         Assert.Equal(present, listed);
     }
 
-    [Fact]
-    public void The_consistent_log_conforms()
+    public static TheoryData<string> ValidLogs() => Files(Path.Combine("logs", "valid"), "*.jsonl");
+
+    [Theory]
+    [MemberData(nameof(ValidLogs))]
+    public void A_consistent_log_conforms(string file)
     {
-        Assert.Empty(RecordLog.Check(ReadLog(Path.Combine(Examples, "logs", "valid", "consistent.jsonl"))));
+        Assert.Empty(RecordLog.Check(ReadLog(file)));
     }
 
     [Theory]

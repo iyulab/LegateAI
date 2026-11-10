@@ -15,6 +15,34 @@
     "weight": { "enum": ["alone", "provisional", "ask"] },
     "decided_by": { "enum": ["agent", "owner"] },
     "floor": { "$ref": "common.schema.json#/$defs/floor" },
+    "agent": { "$ref": "common.schema.json#/$defs/revision" },
+    "placement": {
+      "description": "How the weight was placed: the reasons (a closed vocabulary) and, when the kind's record was read, the evidence — so the owner can be told why the agent asked or settled alone.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reasons"],
+      "properties": {
+        "reasons": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["no_way_back", "outside_commission", "visible_outside", "no_criterion", "criteria_conflict", "cap", "grant", "earned", "not_earned"] }
+        },
+        "evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["n", "agreed", "fresh", "lower", "threshold", "min_samples"],
+          "properties": {
+            "n": { "type": "integer", "minimum": 0, "description": "Judged rechecks in the window." },
+            "agreed": { "type": "integer", "minimum": 0, "description": "Of those, how many agreed." },
+            "fresh": { "type": "integer", "minimum": 0, "description": "Judged rechecks since the last disagreement." },
+            "lower": { "type": "number", "minimum": 0, "maximum": 1, "description": "The lower confidence bound of the agreement rate over the window." },
+            "threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+            "min_samples": { "type": "integer", "minimum": 1 }
+          }
+        }
+      }
+    },
     "question": { "$ref": "common.schema.json#/$defs/id" },
     "options": { "type": "array", "maxItems": 5, "items": { "$ref": "common.schema.json#/$defs/option" } },
     "recommended": { "$ref": "common.schema.json#/$defs/id" },

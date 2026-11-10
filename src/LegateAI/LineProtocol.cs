@@ -16,6 +16,8 @@ namespace LegateAI;
 ///                                                         → {"permits_alone":true,"reasons":[]}
 /// {"op":"draw","decision":{…},"history":[{…recheck…}],"key":"hex digits","at":"2026-11-09T09:30:00Z","recheck_id":"r-1","policy":{"base":0.2,"floor":0.02,"ceiling":1,"window":5}}
 ///                                                         → {"drawn":false,"probability":0.2,"method":"…"} | {"drawn":true,"probability":0.2,"method":"…","recheck":{…}}
+/// {"op":"place","kind":"files.rewrite","floor":{…},"history":[{…criteria, decisions, rechecks…}],"agent":"rev-3","conflicting":false,"policy":{"threshold":0.85,"min_samples":20,"window":30,"z":1.645}}
+///                                                         → {"weight":"alone","placement":{"reasons":["earned"],"evidence":{"n":24,"agreed":24,"fresh":24,"lower":0.9,"threshold":0.85,"min_samples":20}}}
 /// </code>
 /// A line that is not a request gets <c>{"ok":false,"error":"…"}</c> and the next line is read; the protocol never ends on one bad line.
 /// </remarks>
@@ -41,7 +43,8 @@ public static class LineProtocol
                 "check_log" => root.TryGetProperty("records", out var records) && records.ValueKind == JsonValueKind.Array ? CheckLog(records) : Failure("«check_log» needs «records», an array"),
                 "floor" => root.TryGetProperty("floor", out var floor) ? Judge(floor) : Failure("«floor» needs a «floor»"),
                 "draw" => Draw(root),
-                var other => Failure($"«{other}» is not an op; use validate, check_log, floor or draw"),
+                "place" => Place(root),
+                var other => Failure($"«{other}» is not an op; use validate, check_log, floor, draw or place"),
             };
         }
         catch (JsonException exception)
@@ -176,6 +179,65 @@ public static class LineProtocol
                 writer.WritePropertyName("recheck");
                 outcome.Recheck.WriteTo(writer);
             }
+        });
+    }
+
+    private static string Place(JsonElement request)
+    {
+        if (!request.TryGetProperty("kind", out var kind) || kind.ValueKind != JsonValueKind.String
+            || !request.TryGetProperty("floor", out var floor) || floor.ValueKind != JsonValueKind.Object
+            || !Flag(floor, "way_back_named", out var wayBack) || !Flag(floor, "inside_commission", out var inside) || !Flag(floor, "visible_outside", out var visible))
+        {
+            return Failure("«place» needs the «kind» and a «floor» (an object with the booleans way_back_named, inside_commission and visible_outside)");
+        }
+
+        var history = request.TryGetProperty("history", out var records) && records.ValueKind == JsonValueKind.Array ? records.EnumerateArray().ToList() : [];
+        var agent = request.TryGetProperty("agent", out var label) && label.ValueKind == JsonValueKind.String ? label.GetString() : null;
+        var conflicting = request.TryGetProperty("conflicting", out var conflict) && conflict.ValueKind == JsonValueKind.True;
+        var policy = new PlacementPolicy();
+        if (request.TryGetProperty("policy", out var given) && given.ValueKind == JsonValueKind.Object)
+        {
+            policy = new PlacementPolicy(
+                given.TryGetProperty("threshold", out var t) && t.TryGetDouble(out var td) ? td : policy.Threshold,
+                given.TryGetProperty("min_samples", out var m) && m.TryGetInt32(out var mi) ? mi : policy.MinSamples,
+                given.TryGetProperty("window", out var w) && w.TryGetInt32(out var wi) ? wi : policy.Window,
+                given.TryGetProperty("z", out var z) && z.TryGetDouble(out var zd) ? zd : policy.Z);
+        }
+
+        PlacementResult result;
+        try
+        {
+            result = Placement.Place(kind.GetString()!, new FloorReading(wayBack, inside, visible), history, agent, policy, conflicting);
+        }
+        catch (ArgumentException exception)
+        {
+            return Failure(exception.Message);
+        }
+
+        return Write(writer =>
+        {
+            writer.WriteString("weight", result.WeightName);
+            writer.WriteStartObject("placement");
+            writer.WriteStartArray("reasons");
+            foreach (var reason in result.Reasons)
+            {
+                writer.WriteStringValue(reason);
+            }
+
+            writer.WriteEndArray();
+            if (result.Evidence is { } e)
+            {
+                writer.WriteStartObject("evidence");
+                writer.WriteNumber("n", e.N);
+                writer.WriteNumber("agreed", e.Agreed);
+                writer.WriteNumber("fresh", e.Fresh);
+                writer.WriteNumber("lower", e.Lower);
+                writer.WriteNumber("threshold", e.Threshold);
+                writer.WriteNumber("min_samples", e.MinSamples);
+                writer.WriteEndObject();
+            }
+
+            writer.WriteEndObject();
         });
     }
 

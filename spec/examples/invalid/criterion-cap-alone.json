@@ -1,0 +1,21 @@
+{
+  "spec": "legate/0.2-draft",
+  "type": "criterion",
+  "id": "c-final-ask",
+  "version": 1,
+  "statement": "Anything marked final is settled only on my say: ask, do not act on a recommendation.",
+  "covers": [
+    "files.rewrite-final-draft"
+  ],
+  "source": {
+    "from": "stated"
+  },
+  "precedence": {
+    "breadth": 1
+  },
+  "weight": {
+    "cap": "alone"
+  },
+  "status": "active",
+  "stated_at": "2026-11-08T09:00:00Z"
+}

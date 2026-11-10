@@ -204,7 +204,7 @@ public static class RecordLog
 
     private static void CheckRecheck(int index, JsonElement recheck, Dictionary<string, JsonElement> decisions, Reporter report)
     {
-        // 5. The draw was made before the second judgment, and the decision drawn is an «alone» decision of the same kind.
+        // 5. The draw was made before the second judgment, and the decision drawn was settled by the agent (alone or provisionally) and is of the same kind.
         if (recheck.TryGetProperty("second", out var second)
             && !Earlier(recheck.GetProperty("draw").GetProperty("drawn_at").GetString()!, second.GetProperty("judged_at").GetString()!))
         {
@@ -217,9 +217,9 @@ public static class RecordLog
             return;
         }
 
-        if (decision.GetProperty("weight").GetString() != "alone")
+        if (decision.GetProperty("weight").GetString() is not ("alone" or "provisional"))
         {
-            report(index, recheck, "5", "/decision", "draws a decision that was not settled alone");
+            report(index, recheck, "5", "/decision", "draws a decision that was settled by asking");
         }
 
         if (decision.GetProperty("kind").GetString() != recheck.GetProperty("kind").GetString())

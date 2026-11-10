@@ -1,0 +1,40 @@
+{
+  "spec": "legate/0.2-draft",
+  "type": "decision",
+  "id": "d-14",
+  "kind": "files.rewrite-own-draft",
+  "decided_at": "2026-11-08T09:30:00Z",
+  "weight": "alone",
+  "decided_by": "agent",
+  "floor": {
+    "way_back_named": true,
+    "inside_commission": true,
+    "visible_outside": false
+  },
+  "agent": "rev-3",
+  "placement": {
+    "reasons": [
+      "earned"
+    ],
+    "evidence": {
+      "n": 24,
+      "agreed": 24,
+      "fresh": 24,
+      "lower": 0.906,
+      "threshold": 0.85,
+      "min_samples": 20
+    }
+  },
+  "chosen": {
+    "text": "Rewrote «notes-week-45» into three sections."
+  },
+  "criteria": [
+    {
+      "id": "c-drafts",
+      "version": 1
+    }
+  ],
+  "way_back": {
+    "how": "Restore the previous version kept beside it."
+  }
+}

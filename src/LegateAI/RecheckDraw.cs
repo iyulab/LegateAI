@@ -20,7 +20,7 @@ public sealed record DrawPolicy(double Base = 0.2, double Floor = 0.02, double C
 public sealed record DrawOutcome(bool Drawn, double Probability, string Method, JsonObject? Recheck);
 
 /// <summary>
-/// Draws decisions for blind re-judgment: a share of the decisions the agent settled alone is picked deterministically, with the probability recorded
+/// Draws decisions for blind re-judgment: a share of the decisions the agent settled (alone or provisionally) is picked deterministically, with the probability recorded
 /// first. The draw is the adopter's (it holds the key), never the agent's, so the agent cannot know which decisions will be looked at again.
 /// </summary>
 public static class RecheckDraw
@@ -69,7 +69,7 @@ public static class RecheckDraw
     }
 
     /// <summary>
-    /// Draws one decision. Only a decision settled alone is drawn (a recheck of an asked decision would compare the owner with themselves). When it is
+    /// Draws one decision. Only a decision the agent settled — alone, or provisionally — is drawn (a recheck of an asked decision would compare the owner with themselves). A provisional decision is drawn too because a kind that is not yet alone has no other way to show agreement: its second judgment is the owner's, made before seeing the recommendation the agent acted on. When it is
     /// drawn, the returned recheck record is valid against the schema and carries the probability and the method recorded before any judgment.
     /// </summary>
     /// <param name="decision">The decision record.</param>
@@ -89,9 +89,9 @@ public static class RecheckDraw
             throw new ArgumentException("Only a decision record can be drawn.", nameof(decision));
         }
 
-        if (!decision.TryGetProperty("weight", out var weight) || weight.GetString() != "alone")
+        if (!decision.TryGetProperty("weight", out var weight) || weight.GetString() is not ("alone" or "provisional"))
         {
-            throw new ArgumentException("Only a decision settled alone is drawn for a recheck.", nameof(decision));
+            throw new ArgumentException("Only a decision settled alone or provisionally is drawn for a recheck.", nameof(decision));
         }
 
         if (RecordLog.ValidateRecord(decision).Count > 0)

@@ -39,6 +39,17 @@
         "exception_to": { "$ref": "common.schema.json#/$defs/criterionRef" }
       }
     },
+    "weight": {
+      "description": "What the owner says about the weight of the kinds this criterion covers. «cap»: they may not be settled above this weight (narrowing is always allowed). «grant»: they may be settled alone without having earned it — above the floor only; rechecks and narrowing go on as for any other kind. Exactly one of the two.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "cap": { "enum": ["ask", "provisional"] },
+        "grant": { "const": "alone" }
+      }
+    },
     "status": { "enum": ["active", "revised", "exception", "retired"] },
     "supersedes": { "$ref": "common.schema.json#/$defs/criterionRef" },
     "stated_at": { "$ref": "common.schema.json#/$defs/time" }

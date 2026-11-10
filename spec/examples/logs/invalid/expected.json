@@ -53,7 +53,7 @@
   },
   "recheck-of-a-decision-asked.jsonl": {
     "rule": "5",
-    "breaks": "a recheck draws a decision that was not settled alone"
+    "breaks": "a recheck draws a decision that was settled by asking"
   },
   "recheck-other-kind.jsonl": {
     "rule": "5",
