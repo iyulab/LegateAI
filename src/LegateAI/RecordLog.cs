@@ -5,7 +5,7 @@ namespace LegateAI;
 /// <summary>A problem found in a log: which record (by position and id), which rule, and what.</summary>
 /// <param name="Index">The record's position in the log, from 0.</param>
 /// <param name="Id">The record's id, when it has one.</param>
-/// <param name="Rule">«schema» for a record that is not valid on its own; «log» for a duplicate id; «1» to «5» for the rules across records in the specification.</param>
+/// <param name="Rule">«schema» for a record that is not valid on its own; «log» for a duplicate id; «1» to «5» and «7» for the rules across records in the specification.</param>
 /// <param name="Path">Where in the record, as a JSON pointer, or empty.</param>
 /// <param name="Message">What is wrong.</param>
 public sealed record LogError(int Index, string? Id, string Rule, string Path, string Message);
@@ -29,7 +29,7 @@ public static class RecordLog
 
         if (!record.TryGetProperty("type", out var type) || type.ValueKind != JsonValueKind.String || SchemaValidator.SchemaOf(type.GetString()!) is not { } schema)
         {
-            return [new SchemaError("/type", "must be one of criterion, question, counsel, decision, recheck")];
+            return [new SchemaError("/type", "must be one of criterion, question, counsel, decision, recheck, correction")];
         }
 
         return SchemaValidator.Default.Validate(record, schema);
@@ -109,6 +109,9 @@ public static class RecordLog
                     break;
                 case "recheck":
                     CheckRecheck(index, record, decisions, Report);
+                    break;
+                case "correction":
+                    CheckCorrection(index, record, decisions, Report);
                     break;
             }
         }
@@ -225,6 +228,31 @@ public static class RecordLog
         if (decision.GetProperty("kind").GetString() != recheck.GetProperty("kind").GetString())
         {
             report(index, recheck, "5", "/kind", "is not the kind of the decision it draws");
+        }
+    }
+
+    // 7. A correction names a decision of the log that the agent settled alone and is of the same kind, and is made after the decision was.
+    private static void CheckCorrection(int index, JsonElement correction, Dictionary<string, JsonElement> decisions, Reporter report)
+    {
+        if (!decisions.TryGetValue(correction.GetProperty("decision").GetString()!, out var decision))
+        {
+            report(index, correction, "7", "/decision", "corrects a decision that is not in the log");
+            return;
+        }
+
+        if (decision.GetProperty("weight").GetString() != "alone")
+        {
+            report(index, correction, "7", "/decision", "corrects a decision that was not settled alone");
+        }
+
+        if (decision.GetProperty("kind").GetString() != correction.GetProperty("kind").GetString())
+        {
+            report(index, correction, "7", "/kind", "is not the kind of the decision it corrects");
+        }
+
+        if (!Earlier(decision.GetProperty("decided_at").GetString()!, correction.GetProperty("corrected_at").GetString()!))
+        {
+            report(index, correction, "7", "/corrected_at", "must be after the decision it corrects");
         }
     }
 

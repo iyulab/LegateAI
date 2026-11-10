@@ -58,5 +58,21 @@
   "recheck-other-kind.jsonl": {
     "rule": "5",
     "breaks": "a recheck is not of the kind of the decision it draws"
+  },
+  "correction-of-unknown-decision.jsonl": {
+    "rule": "7",
+    "breaks": "a correction names a decision that is not in the log"
+  },
+  "correction-of-a-decision-asked.jsonl": {
+    "rule": "7",
+    "breaks": "a correction names a decision that was not settled alone"
+  },
+  "correction-other-kind.jsonl": {
+    "rule": "7",
+    "breaks": "a correction is of another kind than the decision it corrects"
+  },
+  "correction-before-decision.jsonl": {
+    "rule": "7",
+    "breaks": "a correction is dated before the decision it corrects"
   }
 }

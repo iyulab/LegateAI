@@ -1,0 +1,9 @@
+{
+  "spec": "legate/0.2-draft",
+  "type": "correction",
+  "id": "x-1",
+  "decision": "d-12",
+  "kind": "files.rewrite-own-draft",
+  "corrected_at": "2026-11-09T08:00:00Z",
+  "by": "owner"
+}

@@ -88,6 +88,17 @@ public class PlacementTests
         return Parse(node.ToJsonString());
     }
 
+    private static JsonElement Correction(string decision, int hours, string kind = Kind) => Parse(new JsonObject
+    {
+        ["spec"] = "legate/0.2-draft",
+        ["type"] = "correction",
+        ["id"] = $"x-{decision}-{hours}",
+        ["decision"] = decision,
+        ["kind"] = kind,
+        ["corrected_at"] = At(hours),
+        ["by"] = "owner",
+    }.ToJsonString());
+
     /// <summary>A history with the criterion, one decision, and a run of judged rechecks of that decision (true = agreed), in order.</summary>
     private static List<JsonElement> History(IEnumerable<bool> run, string? agent = null, params JsonElement[] more)
     {
@@ -231,6 +242,40 @@ public class PlacementTests
         Assert.Equal(Weight.Alone, Placement.Place(Kind, Open, history, null, new PlacementPolicy()).Weight); // v2 lifted the cap; v1 is superseded
         var retired = History(Agree(30)); retired[0] = Criterion(status: "retired", weight: """{"cap":"ask"}""");
         Assert.Equal(["no_criterion"], Placement.Place(Kind, Open, retired, null, new PlacementPolicy()).Reasons);
+    }
+
+    [Fact]
+    public void An_owners_correction_narrows_like_a_disagreement_and_is_never_agreement()
+    {
+        // 25 judged rechecks agreed (the last judged at hour 51), then the owner corrected a decision the agent settled alone.
+        var history = History(Agree(25), null, Correction("d-1", 60));
+        var narrowed = Placement.Place(Kind, Open, history, null, new PlacementPolicy());
+        Assert.Equal(Weight.Provisional, narrowed.Weight);
+        Assert.Equal(["corrected"], narrowed.Reasons);
+        Assert.Equal(0, narrowed.Evidence!.Fresh);
+        Assert.Equal(25, narrowed.Evidence.N); // the correction is no comparison: nothing was added to what agreed
+        Assert.Equal(25, narrowed.Evidence.Agreed);
+
+        // Judged after the correction, the rechecks count again — and the kind earns alone once there are enough of them.
+        var after = (int count) => Enumerable.Range(0, count).Select(i => Recheck("d-1", true, 100 + (2 * i))).ToArray();
+        Assert.Equal(Weight.Provisional, Placement.Place(Kind, Open, History(Agree(25), null, [Correction("d-1", 60), .. after(19)]), null, new PlacementPolicy()).Weight);
+        var back = Placement.Place(Kind, Open, History(Agree(25), null, [Correction("d-1", 60), .. after(20)]), null, new PlacementPolicy());
+        Assert.Equal(Weight.Alone, back.Weight);
+        Assert.Equal(["earned"], back.Reasons);
+        Assert.Equal(20, back.Evidence!.Fresh);
+    }
+
+    [Fact]
+    public void A_correction_of_another_kind_or_another_agent_revision_does_not_narrow_and_a_grant_stands()
+    {
+        Assert.Equal(Weight.Alone, Placement.Place(Kind, Open, History(Agree(25), null, Correction("d-1", 60, kind: "mail.send")), null, new PlacementPolicy()).Weight);
+
+        var labelled = History(Agree(25), "rev-3", Decision("d-5", "rev-2"), Correction("d-5", 60));
+        Assert.Equal(Weight.Alone, Placement.Place(Kind, Open, labelled, "rev-3", new PlacementPolicy()).Weight); // the correction was of the earlier revision
+
+        var granted = History([], null, Correction("d-1", 60));
+        granted[0] = Criterion(weight: """{"grant":"alone"}""");
+        Assert.Equal(["grant"], Placement.Place(Kind, Open, granted, null, new PlacementPolicy()).Reasons); // only the owner's own criterion changes a grant
     }
 
     [Fact]

@@ -73,9 +73,10 @@ public sealed record PlacementResult(Weight Weight, IReadOnlyList<string> Reason
 /// <remarks>
 /// Deterministic: the same inputs give the same place and the same reasons. It reads only records and parameters — no clock, no key, no state.
 /// What a kind has earned is read from the judged rechecks of that kind whose decision was taken by the agent revision in force (a decision without a
-/// revision label counts for a request without one). Agreement comes from blind rechecks only: an approval, or an owner's correction after the fact, is
-/// not a second judgment. A disagreement narrows at once and restarts the count: a kind must show <see cref="PlacementPolicy.MinSamples"/> judged
-/// rechecks after its last disagreement before it can settle alone again, and its lower bound over the window must still clear the bar.
+/// revision label counts for a request without one). Agreement comes from blind rechecks only: an approval is
+/// not a second judgment. A disagreement — or an owner's correction of a decision the agent settled alone — narrows at once and restarts the count: a kind
+/// must show <see cref="PlacementPolicy.MinSamples"/> judged rechecks after the latest of them before it can settle alone again, and its lower bound over
+/// the window must still clear the bar. A correction is never agreement, and never lowers a grant.
 /// </remarks>
 public static class Placement
 {
@@ -137,12 +138,12 @@ public static class Placement
             return new PlacementResult(Weight.Ask, ["criteria_conflict"], null);
         }
 
-        var evidence = ReadEvidence(records, kind, agent, policy);
+        var (evidence, narrowedByCorrection) = ReadEvidence(records, kind, agent, policy);
         var cap = covering.Select(c => c.Cap).Where(c => c is not null).Select(c => c!.Value).DefaultIfEmpty(Weight.Alone).Min();
         var granted = covering.Any(c => c.Grant);
         var earned = evidence.Fresh >= policy.MinSamples && evidence.N >= policy.MinSamples && evidence.Lower >= policy.Threshold;
 
-        (Weight Weight, string Reason) basis = granted ? (Weight.Alone, "grant") : earned ? (Weight.Alone, "earned") : (Weight.Provisional, "not_earned");
+        (Weight Weight, string Reason) basis = granted ? (Weight.Alone, "grant") : earned ? (Weight.Alone, "earned") : (Weight.Provisional, narrowedByCorrection ? "corrected" : "not_earned");
         return cap < basis.Weight
             ? new PlacementResult(cap, ["cap"], evidence)
             : new PlacementResult(basis.Weight, [basis.Reason], evidence);
@@ -197,7 +198,7 @@ public static class Placement
         return result;
     }
 
-    private static PlacementEvidence ReadEvidence(List<JsonElement> records, string kind, string? agent, PlacementPolicy policy)
+    private static (PlacementEvidence Evidence, bool NarrowedByCorrection) ReadEvidence(List<JsonElement> records, string kind, string? agent, PlacementPolicy policy)
     {
         var labels = new Dictionary<string, string?>(StringComparer.Ordinal);
         foreach (var decision in records.Where(r => r.GetProperty("type").GetString() == "decision" && r.TryGetProperty("id", out _)))
@@ -211,15 +212,28 @@ public static class Placement
                 && r.TryGetProperty("second", out var second) && second.TryGetProperty("judged_at", out _)
                 && r.TryGetProperty("agreed", out var agreed) && agreed.ValueKind is JsonValueKind.True or JsonValueKind.False
                 && r.TryGetProperty("decision", out var decision) && labels.TryGetValue(decision.GetString() ?? string.Empty, out var label) && label == agent)
-            .OrderBy(r => SchemaValidator.Time.Parse(r.GetProperty("second").GetProperty("judged_at").GetString()!))
-            .Select(r => r.GetProperty("agreed").GetBoolean())
+            .Select(r => (At: SchemaValidator.Time.Parse(r.GetProperty("second").GetProperty("judged_at").GetString()!), Agreed: r.GetProperty("agreed").GetBoolean()))
+            .OrderBy(j => j.At)
             .ToList();
 
-        var lastDisagreement = judged.FindLastIndex(a => !a);
-        var fresh = judged.Count - (lastDisagreement + 1);
+        // A correction — the owner changing a decision the agent settled alone — is not a second judgment, so it is no agreement; it narrows, like a
+        // disagreement does: what counts toward earning again is what was judged after the latest of the two.
+        var corrections = records
+            .Where(r => r.GetProperty("type").GetString() == "correction"
+                && r.TryGetProperty("kind", out var k) && k.GetString() == kind
+                && r.TryGetProperty("decision", out var decision) && labels.TryGetValue(decision.GetString() ?? string.Empty, out var label) && label == agent
+                && r.TryGetProperty("corrected_at", out _))
+            .Select(r => SchemaValidator.Time.Parse(r.GetProperty("corrected_at").GetString()!))
+            .ToList();
+        DateTimeOffset? lastDisagreement = judged.Any(j => !j.Agreed) ? judged.Where(j => !j.Agreed).Max(j => j.At) : null;
+        DateTimeOffset? lastCorrection = corrections.Count > 0 ? corrections.Max() : null;
+        DateTimeOffset? narrowedAt = lastDisagreement is null ? lastCorrection : lastCorrection is null ? lastDisagreement : lastDisagreement > lastCorrection ? lastDisagreement : lastCorrection;
+
+        var fresh = narrowedAt is null ? judged.Count : judged.Count(j => j.At > narrowedAt);
         var window = judged.TakeLast(policy.Window).ToList();
-        var agreedInWindow = window.Count(a => a);
+        var agreedInWindow = window.Count(j => j.Agreed);
         var lower = Math.Round(WilsonLower(agreedInWindow, window.Count, policy.Z), 6);
-        return new PlacementEvidence(window.Count, agreedInWindow, fresh, lower, policy.Threshold, policy.MinSamples);
+        var byCorrection = lastCorrection is not null && (lastDisagreement is null || lastCorrection > lastDisagreement) && fresh < policy.MinSamples;
+        return (new PlacementEvidence(window.Count, agreedInWindow, fresh, lower, policy.Threshold, policy.MinSamples), byCorrection);
     }
 }

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/iyulab/LegateAI/spec/correction.schema.json",
+  "title": "Correction — the owner changed a decision the agent settled alone (draft)",
+  "description": "Not a blind second judgment, so it is never counted as agreement: it narrows only. It carries no text, so nothing the owner said sits in the record — the question about the criterion behind it is a record of its own.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["spec", "type", "id", "decision", "kind", "corrected_at", "by"],
+  "properties": {
+    "spec": { "$ref": "common.schema.json#/$defs/spec" },
+    "type": { "const": "correction" },
+    "id": { "$ref": "common.schema.json#/$defs/id" },
+    "decision": { "$ref": "common.schema.json#/$defs/id" },
+    "kind": { "$ref": "common.schema.json#/$defs/kind" },
+    "corrected_at": { "$ref": "common.schema.json#/$defs/time" },
+    "by": { "const": "owner" }
+  }
+}

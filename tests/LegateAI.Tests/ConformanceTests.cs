@@ -69,7 +69,7 @@ public class ConformanceTests
         var listed = expected.RootElement.EnumerateObject().Select(p => p.Name).Order().ToList();
         var present = Directory.GetFiles(Path.Combine(Examples, "logs", "invalid"), "*.jsonl").Select(f => Path.GetFileName(f)!).Order().ToList();
         Assert.Equal(present, listed);
-        Assert.Equal(["1", "2", "3", "4", "5", "log"], expected.RootElement.EnumerateObject().Select(p => p.Value.GetProperty("rule").GetString()!).Distinct().Order().ToArray());
+        Assert.Equal(["1", "2", "3", "4", "5", "7", "log"], expected.RootElement.EnumerateObject().Select(p => p.Value.GetProperty("rule").GetString()!).Distinct().Order().ToArray());
     }
 
     private static List<JsonElement> ReadLog(string file) =>

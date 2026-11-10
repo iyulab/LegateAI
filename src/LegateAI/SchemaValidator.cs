@@ -47,10 +47,10 @@ public sealed class SchemaValidator
         return new SchemaValidator(documents);
     }
 
-    /// <summary>The schema identifier of a record type (<c>criterion</c>, <c>question</c>, <c>counsel</c>, <c>decision</c>, <c>recheck</c>), or null.</summary>
+    /// <summary>The schema identifier of a record type (<c>criterion</c>, <c>question</c>, <c>counsel</c>, <c>decision</c>, <c>recheck</c>, <c>correction</c>), or null.</summary>
     public static Uri? SchemaOf(string recordType) => recordType switch
     {
-        "criterion" or "question" or "counsel" or "decision" or "recheck" => new Uri($"{SpecBase}{recordType}.schema.json"),
+        "criterion" or "question" or "counsel" or "decision" or "recheck" or "correction" => new Uri($"{SpecBase}{recordType}.schema.json"),
         _ => null,
     };
 

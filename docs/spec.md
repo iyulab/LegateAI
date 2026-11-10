@@ -4,7 +4,7 @@
 
 The method says what an agent weighs and what it brings back. This page says what is **written down** when it does, so that every adopter keeps the same records and any tool can read them. The schemas are [JSON Schema 2020-12](https://json-schema.org/draft/2020-12/release-notes) files in [`spec/`](../spec/); worked examples and conformance data are under [`spec/examples/`](../spec/examples/).
 
-## Five records
+## Six records
 
 ```mermaid
 flowchart LR
@@ -14,6 +14,7 @@ flowchart LR
   C -. "conflicting" .-> Q
   D -- "override answer" --> C
   D -- "drawn" --> R["Recheck"]
+  D -- "changed afterwards<br/>by the owner" --> X["Correction"]
 ```
 
 | Record | Holds | Schema |
@@ -23,6 +24,7 @@ flowchart LR
 | **Counsel** | an instruction, read against the owner's criteria: agrees · conflicts · uncovered, with the criteria concerned and the question it started | [`counsel.schema.json`](../spec/counsel.schema.json) |
 | **Decision** | kind · weight · who decided · the floor reading · options and recommendation · what was chosen · the criteria relied on, by version · the way back · the «to correct» line · the override answer · optionally the agent revision that decided and how the weight was placed | [`decision.schema.json`](../spec/decision.schema.json) |
 | **Recheck** | the decision drawn · the draw's probability and method, recorded before re-judging · the owner's blind second judgment · whether it agreed | [`recheck.schema.json`](../spec/recheck.schema.json) |
+| **Correction** | the decision the owner changed after the agent settled it alone · its kind · when · by the owner — and no text: what the owner said is not in the record. It is not a second judgment, so it is never agreement; it narrows only | [`correction.schema.json`](../spec/correction.schema.json) |
 
 ## Conventions
 
@@ -54,6 +56,7 @@ A schema sees one record; these need the set. A conforming reader checks them.
 4. An override answered `revise` cites a criterion whose new version supersedes one the decision relied on; `exception` cites a criterion with status `exception`.
 5. A recheck's `draw.drawn_at` is before `second.judged_at`, and the decision it draws was settled by the agent (`alone` or `provisional`) and is of the same kind.
 6. **Agreement comes from rechecks, not from approvals.** An owner approving a question saw the agent's recommendation; that is a choice, not a blind second judgment, and is never counted as agreement. An owner may still widen what the agent settles alone by *stating* a criterion — but only above the floor: a criterion cannot make a decision with no way back, or one visible outside the commission, settled without asking.
+7. A correction names a decision of the log that the agent settled alone and is of the same kind, and is dated after it. It is read by the placement, below: it narrows, and is never agreement (rule 6 holds).
 
 ## The trust port (sketch, not frozen)
 
@@ -90,9 +93,9 @@ Rules across records 1 to 5 are checked, each error naming its rule; rule 6 is a
 
 1. **The floor** first: a decision without a named way back, outside the commission, or visible outside it is asked, with those reasons.
 2. **The criteria**: the latest standing version of each criterion that covers the kind. None covers it → ask (`no_criterion`), because the question is about the criterion, not the case; the adopter may report the covering criteria as in conflict (`criteria_conflict`) — statements are read by people, so the implementation cannot compare them. A cap holds the kind down; a grant lets it settle alone above the floor without a record; a cap beats a grant.
-3. **What the kind has earned**: the judged rechecks of that kind whose decision was taken by the agent revision in force (a decision without an `agent` label counts for a request without one). Over the latest `window` of them, the lower end of the Wilson score interval of the agreement rate at the given confidence must reach `threshold`, and `min_samples` judged rechecks must have been made since the last disagreement. Then the kind may settle alone; until then, provisionally. A disagreement narrows at once and the count starts again, and a new agent revision begins the kind's record anew (the old rechecks stay in the log). An approval, a non-response and an owner's correction after the fact are not a second judgment, so none of them is agreement.
+3. **What the kind has earned**: the judged rechecks of that kind whose decision was taken by the agent revision in force (a decision without an `agent` label counts for a request without one). Over the latest `window` of them, the lower end of the Wilson score interval of the agreement rate at the given confidence must reach `threshold`, and `min_samples` judged rechecks must have been made since the last disagreement. Then the kind may settle alone; until then, provisionally. A disagreement narrows at once and the count starts again, and so does an owner's correction of a decision the agent settled alone (reason `corrected`): what counts toward earning again is what was judged after the latest of the two. A new agent revision begins the kind's record anew (the old rechecks stay in the log). An approval, a non-response and a correction are not a second judgment, so none of them is agreement. A correction never lowers a grant — only the owner's own criterion does.
 
-The starting parameters (`threshold` 0.85, `min_samples` 20, `window` 30, a one-sided 95% confidence) are the method's starting positions — configuration to be tuned against real corrections, not constants. The result carries the reasons (`no_way_back`, `outside_commission`, `visible_outside`, `no_criterion`, `criteria_conflict`, `cap`, `grant`, `earned`, `not_earned`) and the evidence it read, in the shape a decision keeps as `placement`.
+The starting parameters (`threshold` 0.85, `min_samples` 20, `window` 30, a one-sided 95% confidence) are the method's starting positions — configuration to be tuned against real corrections, not constants. The result carries the reasons (`no_way_back`, `outside_commission`, `visible_outside`, `no_criterion`, `criteria_conflict`, `cap`, `grant`, `earned`, `not_earned`, `corrected`) and the evidence it read, in the shape a decision keeps as `placement`.
 
 ## Conformance data
 
