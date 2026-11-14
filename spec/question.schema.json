@@ -18,8 +18,8 @@
     },
     "counsel": { "$ref": "common.schema.json#/$defs/id" },
     "about": {
-      "description": "case: choose among options, one recommended. criterion: no recommendation can be made because a criterion is absent or in conflict, so the question is about the criterion.",
-      "enum": ["case", "criterion"]
+      "description": "case: choose among options, one recommended. criterion: no recommendation can be made because a criterion is absent or in conflict, so the question is about the criterion. call (0.2): whether one specific action the adopter has verified may go ahead — exactly two answers, `proceed` or `decline`, and a recommendation only if the agent has one.",
+      "enum": ["case", "criterion", "call"]
     },
     "subject": {
       "description": "What is to be decided, as the adopter verified it — not the agent's words.",
@@ -61,6 +61,25 @@
           "proposal": {
             "required": ["authored_by", "options", "recommended"],
             "properties": { "options": { "minItems": 2 } }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "about": { "const": "call" } } },
+      "then": {
+        "properties": {
+          "spec": { "const": "legate/0.2-draft" },
+          "proposal": {
+            "required": ["authored_by", "options"],
+            "properties": {
+              "options": {
+                "minItems": 2,
+                "maxItems": 2,
+                "uniqueItems": true,
+                "items": { "properties": { "id": { "enum": ["proceed", "decline"] } } }
+              }
+            }
           }
         }
       }

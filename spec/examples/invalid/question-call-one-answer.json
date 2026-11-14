@@ -1,0 +1,30 @@
+{
+  "spec": "legate/0.2-draft",
+  "type": "question",
+  "id": "q-12",
+  "kind": "messages.send-external",
+  "asked_at": "2026-11-12T09:00:00Z",
+  "started_by": "agent",
+  "about": "call",
+  "subject": {
+    "text": "Send the signed quote (PDF, 3 pages) to the supplier's address on file.",
+    "authored_by": "adopter"
+  },
+  "floor": {
+    "way_back_named": false,
+    "inside_commission": true,
+    "visible_outside": true
+  },
+  "proposal": {
+    "authored_by": "agent",
+    "options": [
+      {
+        "id": "proceed",
+        "label": "Go ahead",
+        "grounds": "The quote matches the order you confirmed this morning.",
+        "trade_offs": "Cannot be recalled once sent."
+      }
+    ],
+    "recommended": "decline"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "spec": "legate/0.2-draft",
+  "type": "decision",
+  "id": "d-31",
+  "kind": "messages.send-external",
+  "decided_at": "2026-11-12T09:01:00Z",
+  "weight": "ask",
+  "decided_by": "owner",
+  "floor": {
+    "way_back_named": false,
+    "inside_commission": true,
+    "visible_outside": true
+  },
+  "question": "q-12",
+  "options": [
+    {
+      "id": "proceed",
+      "label": "Go ahead",
+      "grounds": "The quote matches the order you confirmed this morning.",
+      "trade_offs": "Cannot be recalled once sent."
+    },
+    {
+      "id": "decline",
+      "label": "Do not send",
+      "grounds": "The supplier has not confirmed the delivery date yet.",
+      "trade_offs": "The supplier keeps waiting."
+    }
+  ],
+  "chosen": {
+    "option": "decline"
+  },
+  "criteria": [
+    {
+      "id": "c-external-send",
+      "version": 1
+    }
+  ]
+}

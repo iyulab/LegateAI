@@ -96,7 +96,12 @@
     },
     {
       "if": { "properties": { "weight": { "const": "ask" } } },
-      "then": { "required": ["question", "followed_recommendation"], "properties": { "decided_by": { "const": "owner" } } }
+      "then": { "required": ["question"], "properties": { "decided_by": { "const": "owner" } } }
+    },
+    {
+      "description": "An Ask records whether the owner followed the recommendation — required when there was one (0.2: it used to be required of every Ask). A question about a call may carry none; then there is nothing to follow and the field is left out.",
+      "if": { "properties": { "weight": { "const": "ask" } }, "required": ["recommended"] },
+      "then": { "required": ["followed_recommendation"] }
     },
     {
       "if": { "properties": { "followed_recommendation": { "const": false } }, "required": ["followed_recommendation"] },
