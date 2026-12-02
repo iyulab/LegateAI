@@ -14,6 +14,13 @@
     },
     "id": { "type": "string", "pattern": "^[A-Za-z0-9._:-]{1,64}$" },
     "time": { "type": "string", "format": "date-time" },
+    "reference": {
+      "description": "An opaque address the adopter resolves — the identifier of something it keeps outside the records (a stored input, a snapshot). The method reads nothing in it and the records carry no content through it: it is a pointer, never text for the owner. One line, bounded.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\u0000-\\u001F\\u007F\\s]*$"
+    },
     "kind": {
       "description": "A kind of decision, declared by the adopter. Opaque to the method: agreement is counted per kind, and the floor applies whatever the kind.",
       "type": "string",

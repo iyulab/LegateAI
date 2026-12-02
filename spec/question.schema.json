@@ -28,7 +28,8 @@
       "required": ["text", "authored_by"],
       "properties": {
         "text": { "$ref": "common.schema.json#/$defs/long" },
-        "authored_by": { "const": "adopter" }
+        "authored_by": { "const": "adopter" },
+        "ref": { "$ref": "common.schema.json#/$defs/reference" }
       }
     },
     "floor": { "$ref": "common.schema.json#/$defs/floor" },

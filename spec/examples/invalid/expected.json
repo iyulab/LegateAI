@@ -22,5 +22,6 @@
   "correction-with-text.json": "correction: it carries no text — what the owner said is not in the record",
   "question-call-one-answer.json": "a question about a call has exactly two answers: proceed and decline",
   "question-call-other-answer-id.json": "the answers to a call are the closed words proceed and decline",
-  "question-call-under-0.1.json": "a question about a call is a 0.2 record"
+  "question-call-under-0.1.json": "a question about a call is a 0.2 record",
+  "question-subject-ref-with-spaces.json": "a subject reference is an opaque address — one token, not text"
 }

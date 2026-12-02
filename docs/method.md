@@ -1,6 +1,6 @@
 # The method
 
-> Status: **draft, reviewed and approved by the owner as the starting design.** Principles marked *settled* were decided outright; the points under [Decisions](#decisions-starting-positions) are approved as **starting positions** to be tuned against real corrections. There is no code yet — this document is the design the code will follow.
+> Status: **draft, reviewed and approved by the owner as the starting design.** Principles marked *settled* were decided outright; the points under [Decisions](#decisions-starting-positions) are approved as **starting positions** to be tuned against real corrections. A reference implementation exists (see the README); this document is the design it follows.
 
 ## The question this answers
 
@@ -93,7 +93,7 @@ LegateAI needs one thing it will not produce: **evidence of agreement between th
 
 ## What LegateAI does not do
 
-- It does not measure trust (above).
+- It does not measure trust (above). That includes a comparison no one acted on: a prediction the agent made and never settled, set against the owner's judgment (a «shadow» stage) is measurement. A decision is a record here only when the agent settled it or asked it; a measurement system keeps its shadow comparisons itself and the port reads agreement from it.
 - It does not carry any organization's rules. A criterion's *content* is data supplied by the adopter.
 - It does not draw the screens. How an owner is shown options is the adopting product's work; LegateAI defines what a question must contain.
 - It does not decide on the agent's behalf what its tools may do; it decides how the agent decides *whether* to act.
