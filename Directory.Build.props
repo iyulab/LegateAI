@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <!-- The first version line of a new package is part of creating it; moving it later is a release decision. -->
-    <Version>0.0.1</Version>
+    <Version>0.1.0</Version>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.1.0 — 2026-12-04
+
+The first published package, `LegateAI` (the library; the `legate` command is not packaged).
+
 ### Added
 
 - Specification `legate/0.2-draft`: a question's `subject` may carry `ref`, an **opaque address** the adopter resolves (a stored input, a snapshot of what was in front of the agent): one token of at most 200 characters, no whitespace. The method reads nothing in it and no content crosses through it — it lets an adopter show the same input again when a decision is judged again under a new criterion, which `subject.text` (a 400-character summary) cannot. Only added, optional: every earlier record stays valid. One valid and one invalid conformance record added. Also recommended (not checkable): one way to shorten a text that is longer than a bound. Not added, by design: the owner's own words and the agent's per-lens assessments stay with the adopter (a record carries nothing the owner said, see `correction`).
