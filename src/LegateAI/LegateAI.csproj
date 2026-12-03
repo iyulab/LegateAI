@@ -4,9 +4,11 @@
     <TargetFramework>net10.0</TargetFramework>
     <IsPackable>true</IsPackable>
     <PackageId>LegateAI</PackageId>
-    <Description>Reference implementation of the LegateAI records: validates a record against the specification's schemas, checks the rules across a set of records, and judges the floor. No package dependencies.</Description>
+    <Description>Reference implementation of the LegateAI records: validates a record against the specification's schemas, checks the rules across a set of records, judges the floor, places a decision on a weight and draws decisions for blind recheck. No package dependencies.</Description>
     <PackageTags>agents;autonomy;approval;specification</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
 
   <ItemGroup>
