@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed
+
+- **The recheck draw reads the record of the agent revision in force.** `RecheckDraw.RateFor` and op `draw` now count only the judged rechecks of the kind whose decision was taken by the same agent revision as the decision being drawn (a decision without an `agent` label counts for one without) — the record the placement already reads. Before, the rate ran on across revisions: a revision that ended on a run of agreement left its successor drawn at the floor while its evidence started from zero, so the new revision was looked at least when it was known least; and an old revision's disagreements raised a new one's rate. Now a new revision starts at the base rate.
+  - *Migration*: `RateFor(history, kind, policy)` becomes `RateFor(history, kind, agent, policy)`. The history given to `RateFor`, `Draw` and op `draw` must carry the **decisions** as well as their rechecks: a judged recheck of the kind whose decision is not in the history is now **refused** (an `ArgumentException`; op `draw` answers `ok: false`) — the history of rechecks alone that 0.1.0 accepted is refused, not read as «nothing judged», because dropping its disagreements would lower the rate silently. Add the decisions to the history; an adopter that keeps no agent labels then sees the same rate as before.
+
 ## 0.1.0 — 2026-12-04
 
 The first published package, `LegateAI` (the library; the `legate` command is not packaged).

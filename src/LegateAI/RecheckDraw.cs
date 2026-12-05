@@ -30,19 +30,29 @@ public static class RecheckDraw
 
     /// <summary>
     /// The rate for a kind from the rechecks already judged: <c>Base × 2^(disagreements among the latest Window) ÷ (1 + the run of agreements that ended
-    /// the history)</c>, held between Floor and Ceiling. Rechecks not yet judged, and rechecks of other kinds, do not count.
+    /// the history)</c>, held between Floor and Ceiling. Only the judged rechecks of the kind whose decision — present in the history — was taken by the
+    /// agent revision in force count (a decision without a label counts for a request without one): a new revision begins the rate anew, as it begins
+    /// its placement evidence anew. Rechecks not yet judged, of other kinds, or of other revisions do not count. A judged recheck of the kind whose decision
+    /// the history does not carry is refused rather than dropped: its revision cannot be read, and dropping it would silently lose a disagreement.
     /// </summary>
-    public static double RateFor(IEnumerable<JsonElement> rechecks, string kind, DrawPolicy policy)
+    /// <param name="history">The records so far: the decisions (for their agent label) and the rechecks.</param>
+    /// <param name="kind">The kind whose rate is read.</param>
+    /// <param name="agent">The label of the agent revision in force, or null when the adopter keeps none.</param>
+    /// <param name="policy">The rate parameters.</param>
+    public static double RateFor(IEnumerable<JsonElement> history, string kind, string? agent, DrawPolicy policy)
     {
-        ArgumentNullException.ThrowIfNull(rechecks);
+        ArgumentNullException.ThrowIfNull(history);
         ArgumentNullException.ThrowIfNull(kind);
         ArgumentNullException.ThrowIfNull(policy);
-        var judged = rechecks
-            .Where(r => r.ValueKind == JsonValueKind.Object && r.TryGetProperty("type", out var t) && t.GetString() == "recheck"
-                && r.TryGetProperty("kind", out var k) && k.GetString() == kind && r.TryGetProperty("second", out _) && r.TryGetProperty("agreed", out _))
-            .OrderBy(r => SchemaValidator.Time.Parse(r.GetProperty("second").GetProperty("judged_at").GetString()!))
-            .Select(r => r.GetProperty("agreed").GetBoolean())
-            .ToList();
+        var records = history.ToList();
+        var labels = AgentRevision.Labels(records);
+        var orphans = AgentRevision.Judged(records, kind, labels).Where(j => j.Decision is null || !labels.ContainsKey(j.Decision)).ToList();
+        if (orphans.Count > 0)
+        {
+            throw new ArgumentException($"A judged recheck of «{kind}» is about decision «{orphans[0].Decision}», which the history does not carry — the rate reads the decisions for their agent revision.", nameof(history));
+        }
+
+        var judged = AgentRevision.Judged(records, kind, agent, labels).Select(j => j.Agreed).ToList();
         var recent = judged.TakeLast(Math.Max(1, policy.Window)).Count(agreed => !agreed);
         var streak = 0;
         for (var i = judged.Count - 1; i >= 0 && judged[i]; i--)
@@ -73,7 +83,7 @@ public static class RecheckDraw
     /// drawn, the returned recheck record is valid against the schema and carries the probability and the method recorded before any judgment.
     /// </summary>
     /// <param name="decision">The decision record.</param>
-    /// <param name="history">The records so far (only the rechecks of the decision's kind count for the rate).</param>
+    /// <param name="history">The records so far — the decisions and their rechecks; only the rechecks of the decision's kind whose decision was taken by the same agent revision count for the rate.</param>
     /// <param name="key">The adopter's key for the draw.</param>
     /// <param name="at">When the draw is made (RFC 3339) — given, never read from a clock, so a draw can be replayed.</param>
     /// <param name="recheckId">The id the recheck record gets.</param>
@@ -106,7 +116,8 @@ public static class RecheckDraw
 
         var kind = decision.GetProperty("kind").GetString()!;
         var id = decision.GetProperty("id").GetString()!;
-        var probability = RateFor(history, kind, policy);
+        var agent = decision.TryGetProperty("agent", out var label) && label.ValueKind == JsonValueKind.String ? label.GetString() : null;
+        var probability = RateFor(history, kind, agent, policy);
         if (!Falls(key, id, probability))
         {
             return new DrawOutcome(false, probability, Method, null);

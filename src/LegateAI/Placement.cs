@@ -200,28 +200,15 @@ public static class Placement
 
     private static (PlacementEvidence Evidence, bool NarrowedByCorrection) ReadEvidence(List<JsonElement> records, string kind, string? agent, PlacementPolicy policy)
     {
-        var labels = new Dictionary<string, string?>(StringComparer.Ordinal);
-        foreach (var decision in records.Where(r => r.GetProperty("type").GetString() == "decision" && r.TryGetProperty("id", out _)))
-        {
-            labels[decision.GetProperty("id").GetString()!] = decision.TryGetProperty("agent", out var a) && a.ValueKind == JsonValueKind.String ? a.GetString() : null;
-        }
-
-        var judged = records
-            .Where(r => r.GetProperty("type").GetString() == "recheck"
-                && r.TryGetProperty("kind", out var k) && k.GetString() == kind
-                && r.TryGetProperty("second", out var second) && second.TryGetProperty("judged_at", out _)
-                && r.TryGetProperty("agreed", out var agreed) && agreed.ValueKind is JsonValueKind.True or JsonValueKind.False
-                && r.TryGetProperty("decision", out var decision) && labels.TryGetValue(decision.GetString() ?? string.Empty, out var label) && label == agent)
-            .Select(r => (At: SchemaValidator.Time.Parse(r.GetProperty("second").GetProperty("judged_at").GetString()!), Agreed: r.GetProperty("agreed").GetBoolean()))
-            .OrderBy(j => j.At)
-            .ToList();
+        var labels = AgentRevision.Labels(records);
+        var judged = AgentRevision.Judged(records, kind, agent, labels);
 
         // A correction — the owner changing a decision the agent settled alone — is not a second judgment, so it is no agreement; it narrows, like a
         // disagreement does: what counts toward earning again is what was judged after the latest of the two.
         var corrections = records
             .Where(r => r.GetProperty("type").GetString() == "correction"
                 && r.TryGetProperty("kind", out var k) && k.GetString() == kind
-                && r.TryGetProperty("decision", out var decision) && labels.TryGetValue(decision.GetString() ?? string.Empty, out var label) && label == agent
+                && AgentRevision.About(r, labels, agent)
                 && r.TryGetProperty("corrected_at", out _))
             .Select(r => SchemaValidator.Time.Parse(r.GetProperty("corrected_at").GetString()!))
             .ToList();

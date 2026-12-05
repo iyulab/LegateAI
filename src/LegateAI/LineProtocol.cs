@@ -14,7 +14,7 @@ namespace LegateAI;
 /// {"op":"check_log","records":[{…},{…}]}                  → {"ok":true} | {"ok":false,"errors":[{"index":1,"id":"d-1","rule":"1","path":"/criteria","message":"…"}]}
 /// {"op":"floor","floor":{"way_back_named":true,"inside_commission":true,"visible_outside":false}}
 ///                                                         → {"permits_alone":true,"reasons":[]}
-/// {"op":"draw","decision":{…},"history":[{…recheck…}],"key":"hex digits","at":"2026-11-09T09:30:00Z","recheck_id":"r-1","policy":{"base":0.2,"floor":0.02,"ceiling":1,"window":5}}
+/// {"op":"draw","decision":{…},"history":[{…decisions, rechecks…}],"key":"hex digits","at":"2026-11-09T09:30:00Z","recheck_id":"r-1","policy":{"base":0.2,"floor":0.02,"ceiling":1,"window":5}}
 ///                                                         → {"drawn":false,"probability":0.2,"method":"…"} | {"drawn":true,"probability":0.2,"method":"…","recheck":{…}}
 /// {"op":"place","kind":"files.rewrite","floor":{…},"history":[{…criteria, decisions, rechecks…}],"agent":"rev-3","conflicting":false,"policy":{"threshold":0.85,"min_samples":20,"window":30,"z":1.645}}
 ///                                                         → {"weight":"alone","placement":{"reasons":["earned"],"evidence":{"n":24,"agreed":24,"fresh":24,"lower":0.9,"threshold":0.85,"min_samples":20}}}
