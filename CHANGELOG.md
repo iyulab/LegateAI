@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.0 — 2026-12-06
+
 ### Changed
 
 - **The recheck draw reads the record of the agent revision in force.** `RecheckDraw.RateFor` and op `draw` now count only the judged rechecks of the kind whose decision was taken by the same agent revision as the decision being drawn (a decision without an `agent` label counts for one without) — the record the placement already reads. Before, the rate ran on across revisions: a revision that ended on a run of agreement left its successor drawn at the floor while its evidence started from zero, so the new revision was looked at least when it was known least; and an old revision's disagreements raised a new one's rate. Now a new revision starts at the base rate.
